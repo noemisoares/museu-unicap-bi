@@ -1,0 +1,282 @@
+.shell-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--surface-container-high);
+  box-shadow: var(--shadow-1);
+}
+
+.shell-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 76px;
+  padding-block: 0.5rem;
+}
+
+/* --- Identity --- */
+
+.shell-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.shell-logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  background: var(--primary-container);
+  color: var(--on-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  box-shadow: var(--shadow-1);
+}
+
+.shell-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shell-brand-name {
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 22px;
+  color: var(--primary-container);
+}
+
+.shell-brand-sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Administrative navigation --- */
+
+.shell-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: center;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-low);
+  /* Never hide an area: if the row gets tight, items wrap inside the pill. */
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.shell-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.shell-nav-item .icon {
+  display: none;
+}
+
+.shell-nav-item:hover {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--on-surface);
+}
+
+.shell-nav-item--active {
+  background: var(--primary-container);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+.shell-nav-item--active:hover {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+/* --- Public shortcuts + user --- */
+
+.shell-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  justify-self: end;
+  min-width: 0;
+}
+
+.shell-public {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-low);
+}
+
+.shell-public-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.shell-public-link:hover {
+  background: var(--surface-container-lowest);
+  color: var(--primary-container);
+}
+
+.shell-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.shell-user-text {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  max-width: 190px;
+  min-width: 0;
+}
+
+.shell-user-name,
+.shell-user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shell-user-name {
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+.shell-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: rgba(110, 18, 32, 0.1);
+  border: 1px solid rgba(110, 18, 32, 0.2);
+  color: var(--primary-container);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shell-logout {
+  white-space: nowrap;
+}
+
+.shell-demo {
+  align-self: flex-start;
+}
+
+/* --- Responsive reflow: never let the areas compete for the same row --- */
+
+/* The area container is capped at 1600px, so labels on the three public
+   shortcuts never fit next to the full navigation; they stay icon-only and
+   rely on the title/aria-label already present. */
+@media (max-width: 1399px) {
+  .shell-nav-item {
+    padding-inline: 0.65rem;
+    font-size: 12.5px;
+  }
+
+  .shell-user-text {
+    display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .shell-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-sm);
+  }
+
+  .shell-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: flex-start;
+    border-radius: var(--radius-full);
+  }
+
+  .shell-nav-item .icon {
+    display: inline-block;
+  }
+
+  .shell-right {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 767px) {
+  .shell-brand-sub {
+    display: none;
+  }
+
+  .shell-public {
+    display: none;
+  }
+
+  /* Horizontal scrolling would hide areas on a phone; wrap them instead. */
+  .shell-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+    border-radius: var(--radius-md);
+    justify-content: center;
+  }
+
+  .shell-nav-item {
+    padding: 0.4rem 0.5rem;
+    font-size: 12px;
+  }
+
+  /* Two tight rows (3 + 2) instead of a three-row block. */
+  .shell-nav-item .icon {
+    display: none;
+  }
+
+  .shell-logout-label {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .shell-brand .badge {
+    display: none;
+  }
+}

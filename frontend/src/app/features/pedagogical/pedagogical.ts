@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormField, form, maxLength, min, required } from '@angular/forms/signals';
+import { FormField, form, maxLength, min, required, validate } from '@angular/forms/signals';
 import { AppModal } from '../../shared/components/app-modal/app-modal';
 import { PedagogicalService } from '../../core/services/pedagogical.service';
 import {
@@ -18,6 +18,11 @@ import {
   PedagogicalEvaluationResponse,
 } from '../../core/models/pedagogical.models';
 import type { FieldTree } from '@angular/forms/signals';
+import {
+  applyBrazilianPhoneMask,
+  isValidBrazilianPhone,
+  normalizeBrazilianPhone,
+} from '../../core/utils/input-validation';
 
 /** UX-only provisional limit — the official business limit is still pending. */
 const SUGGESTIONS_MAX_LENGTH = 1000;
@@ -136,6 +141,17 @@ export class Pedagogical {
       when: (ctx) => ctx.valueOf(s.contactChannel) !== '',
       message: 'Informe o telefone/WhatsApp para contato.',
     });
+    validate(s.contactValue, (ctx) => {
+      if (ctx.valueOf(s.contactChannel) === '' || ctx.value().trim().length === 0) {
+        return null;
+      }
+      return isValidBrazilianPhone(ctx.value())
+        ? null
+        : {
+            kind: 'invalid_phone',
+            message: 'Informe um telefone válido com DDD (ex.: (81) 99999-9999).',
+          };
+    });
   });
 
   /** Cycle checkboxes derived from the form model (single source of truth). */
@@ -170,6 +186,13 @@ export class Pedagogical {
   protected readonly cycleGroupError = computed(
     () => this.attempted() && this.selectedCycles().length === 0,
   );
+
+  /** Applies the visual phone mask while preserving the form field value. */
+  protected onContactValueInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    applyBrazilianPhoneMask(input);
+    this.pedagogicalForm.contactValue().value.set(input.value);
+  }
 
   protected adjustStudentCount(delta: number): void {
     const current = this.formModel().studentCount;
@@ -262,7 +285,7 @@ export class Pedagogical {
       suggestions: data.suggestions.trim() || null,
       interestedInFutureVisits: data.interestedInFutureVisits,
       contactChannel: data.contactChannel !== '' ? data.contactChannel : null,
-      contactValue: hasContact ? data.contactValue.trim() || null : null,
+      contactValue: hasContact ? normalizeBrazilianPhone(data.contactValue) || null : null,
     };
   }
 

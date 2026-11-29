@@ -1,0 +1,330 @@
+<section class="area-header">
+  <div>
+    <p class="t-caption overline-gold row">
+      <span class="icon icon-16" aria-hidden="true">verified_user</span>
+      Consentimento LGPD
+    </p>
+    <h1 class="t-headline-md area-header-title">Contatos (LGPD)</h1>
+    <p class="t-body-md text-muted area-header-text">
+      Apenas contatos que autorizaram expressamente o recebimento de
+      comunicações. Os dados pessoais vêm de rotina administrativa protegida e
+      nunca do schema <code>pii</code> diretamente.
+    </p>
+  </div>
+  <div class="area-header-actions">
+    <label class="row period-select">
+      <span class="icon icon-18 text-primary" aria-hidden="true">calendar_today</span>
+      <span class="sr-only">Período de referência</span>
+      <select
+        [value]="selectedPeriod()"
+        (change)="onPeriodChange($event)"
+        aria-label="Período de referência"
+      >
+        <option value="semester">Semestre atual</option>
+        <option value="30d">Últimos 30 dias</option>
+        <option value="all">Todo o período</option>
+      </select>
+    </label>
+    <button class="btn btn--tonal btn--compact" type="button" (click)="retry()">
+      <span class="icon icon-18" aria-hidden="true">refresh</span>
+      Atualizar
+    </button>
+  </div>
+</section>
+
+<p class="feedback feedback--info" role="note">
+  <span class="icon icon-18" aria-hidden="true">lock</span>
+  Acesso restrito a administradores autenticados. A listagem exige consentimento
+  ativo; contatos sem autorização ou com consentimento revogado não são exibidos.
+</p>
+
+@if (isLoading()) {
+  <div class="admin-state" role="status">
+    <span class="icon icon-32 spin" aria-hidden="true">progress_activity</span>
+    <p class="t-label-lg text-muted">Carregando contatos autorizados…</p>
+  </div>
+} @else if (loadFailed()) {
+  <div class="card stack-sm">
+    <p class="feedback feedback--error" role="alert">
+      <span class="icon icon-18" aria-hidden="true">cloud_off</span>
+      Não foi possível carregar os contatos autorizados.
+    </p>
+    <button class="btn btn--primary btn--compact retry-btn" type="button" (click)="retry()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (data(); as info) {
+  @if (info.totalAuthorized === 0) {
+    <p class="feedback feedback--info" role="status">
+      <span class="icon icon-18" aria-hidden="true">info</span>
+      Nenhum contato com consentimento no período selecionado.
+    </p>
+  } @else {
+    <section class="contacts-kpis" aria-label="Indicadores de contatos">
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Contatos autorizados</p>
+        <p class="kpi-value kpi-value--primary">{{ info.totalAuthorized }}</p>
+        <p class="t-caption text-muted">Com consentimento ativo no período</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Origem check-in</p>
+        <p class="kpi-value">{{ info.fromCheckIn }}</p>
+        <p class="t-caption text-muted">Totens de recepção</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Origem pedagógica</p>
+        <p class="kpi-value">{{ info.fromPedagogical }}</p>
+        <p class="t-caption text-muted">Formulário de professores</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Taxa de captação</p>
+        <p class="kpi-value kpi-value--gold">
+          {{ info.contactRatePct | number: '1.0-1' }}%
+        </p>
+        <p class="t-caption text-muted">
+          Autorizações sobre {{ info.visitsInPeriod }} visitações no período
+        </p>
+      </article>
+    </section>
+
+    <section class="area-grid area-grid--2">
+      <article class="card stack-sm">
+        <header class="row section-head">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="t-label-lg">Distribuição por categoria</h2>
+        </header>
+        <div class="stack-xs">
+          @for (entry of info.categoryShare; track entry.label) {
+            <div class="distribution-row">
+              <div class="row bar-meta">
+                <span class="t-label-md bar-label">{{ entry.label }}</span>
+                <span class="t-label-md bar-value">{{ entry.count }}</span>
+              </div>
+              <div class="mini-track">
+                <span class="mini-fill" [style.width.%]="entry.percentage"></span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <header class="row section-head">
+          <span class="section-bar section-bar--gold" aria-hidden="true"></span>
+          <h2 class="t-label-lg">Cadastros por mês</h2>
+          <span class="badge badge--tonal">Evolução</span>
+        </header>
+        @if (info.monthly.length === 0) {
+          <p class="t-caption text-muted">Sem cadastros no período.</p>
+        } @else {
+          <div class="column-chart" role="img" [attr.aria-label]="monthlyAria(info)">
+            @for (entry of info.monthly; track entry.month) {
+              <div class="column-chart-item">
+                <span class="column-chart-value">{{ entry.count }}</span>
+                <div class="column-chart-track">
+                  <span
+                    class="column-chart-bar"
+                    [style.height.%]="barHeight(entry.count, info.monthly)"
+                  ></span>
+                </div>
+                <span class="column-chart-label">{{ entry.label }}</span>
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </section>
+
+    <section class="card data-card">
+      <header class="row section-head card-head-padded">
+        <span class="section-bar" aria-hidden="true"></span>
+        <h2 class="t-label-lg">Contatos autorizados</h2>
+        <span class="t-caption text-muted">
+          {{ filtered().length }} de {{ info.totalAuthorized }}
+        </span>
+      </header>
+
+      <div class="filter-bar">
+        <label class="filter-field filter-field--grow">
+          <span class="filter-label">Buscar</span>
+          <span class="filter-search">
+            <span class="icon icon-18" aria-hidden="true">search</span>
+            <input
+              class="filter-control"
+              type="search"
+              [value]="query()"
+              (input)="onSearch($event)"
+              placeholder="Nome, e-mail, telefone ou origem…"
+              aria-label="Buscar contato"
+            />
+          </span>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Categoria</span>
+          <select
+            class="filter-control"
+            [value]="categoryFilter()"
+            (change)="onCategoryChange($event)"
+          >
+            <option value="">Todas as categorias</option>
+            @for (option of categoryOptions(); track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Origem</span>
+          <select class="filter-control" [value]="originFilter()" (change)="onOriginChange($event)">
+            <option value="">Todas as origens</option>
+            <option value="checkin">Check-in</option>
+            <option value="pedagogico">Formulário pedagógico</option>
+          </select>
+        </label>
+        <button class="btn btn--tonal btn--compact" type="button" (click)="clearFilters()">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Nome</th>
+              <th scope="col">Categoria</th>
+              <th scope="col">Telefone / WhatsApp</th>
+              <th scope="col">E-mail</th>
+              <th scope="col">Origem</th>
+              <th scope="col">Data do cadastro</th>
+              <th scope="col">Consentimento</th>
+              <th scope="col">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (record of paged(); track record.id) {
+              <tr>
+                <td>
+                  <p class="t-label-md contact-name">{{ record.name }}</p>
+                  <p class="t-caption text-muted">{{ record.detail }}</p>
+                </td>
+                <td>
+                  <span class="badge badge--cat badge--cat-{{ record.category }}">
+                    {{ categoryLabel(record.category) }}
+                  </span>
+                </td>
+                <td class="t-label-md">{{ formatPhone(record.phone) }}</td>
+                <td class="t-label-md text-muted">{{ record.email || '—' }}</td>
+                <td>
+                  <p class="t-label-md">{{ sourceLabel(record) }}</p>
+                  <p class="t-caption text-muted">{{ record.origin }}</p>
+                </td>
+                <td class="t-label-md text-muted">{{ formatDateTime(record.checkedInAt) }}</td>
+                <td>
+                  @if (record.consent) {
+                    <span class="badge badge--success">
+                      <span class="icon icon-16" aria-hidden="true">check_circle</span>
+                      Autorizado
+                    </span>
+                  } @else {
+                    <span class="badge badge--tonal">Sem autorização</span>
+                  }
+                </td>
+                <td>
+                  <button class="table-link" type="button" (click)="openContact(record)">
+                    Ver ficha
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="table-empty">
+                  Nenhum contato corresponde aos filtros selecionados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pager">
+        <span class="t-caption text-muted">
+          Exibindo {{ rangeStart() }}–{{ rangeEnd() }} de {{ filtered().length }}
+        </span>
+        <div class="pager-actions">
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() <= 1"
+            (click)="goToPage(page() - 1)"
+          >
+            Anterior
+          </button>
+          <span class="t-caption text-muted">Página {{ page() }} de {{ totalPages() }}</span>
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Próxima
+          </button>
+        </div>
+      </footer>
+    </section>
+  }
+}
+
+<app-modal
+  [open]="selected() !== null"
+  dialogLabel="Ficha do contato autorizado"
+  (closed)="closeContact()"
+>
+  @if (selected(); as contact) {
+    <div class="detail-stack">
+      <div>
+        <p class="t-caption overline-gold">Contato com consentimento LGPD</p>
+        <h2 class="t-headline-sm">{{ contact.name }}</h2>
+        <p class="t-caption text-muted">{{ contact.detail }}</p>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <p class="detail-label">Categoria</p>
+          <p class="detail-value">{{ categoryLabel(contact.category) }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Origem</p>
+          <p class="detail-value">{{ sourceLabel(contact) }} • {{ contact.origin }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Telefone / WhatsApp</p>
+          <p class="detail-value">{{ formatPhone(contact.phone) }}</p>
+        </div>
+        <div>
+          <p class="detail-label">E-mail</p>
+          <p class="detail-value">{{ contact.email || '—' }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Data do cadastro</p>
+          <p class="detail-value">{{ formatDateTime(contact.checkedInAt) }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Consentimento</p>
+          <p class="detail-value">{{ contact.consent ? 'Autorizado' : 'Sem autorização' }}</p>
+        </div>
+      </div>
+
+      <p class="feedback feedback--info">
+        <span class="icon icon-18" aria-hidden="true">shield</span>
+        Dados pessoais acessados por rotina administrativa protegida, apenas para
+        finalidade de relacionamento autorizada pelo titular. Não compartilhe
+        estas informações nem as utilize em relatórios públicos.
+      </p>
+
+      <div class="detail-modal-actions">
+        <button class="btn btn--tonal btn--compact" type="button" (click)="closeContact()">
+          Fechar
+        </button>
+      </div>
+    </div>
+  }
+</app-modal>

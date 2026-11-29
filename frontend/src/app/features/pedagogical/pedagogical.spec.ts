@@ -108,6 +108,48 @@ describe('Pedagogical', () => {
     expect(element.textContent).toContain('PED-2026-999999');
   });
 
+  it('should mask the contact phone and send only its digits', async () => {
+    pedagogicalServiceMock.submitEvaluation.mockResolvedValue({
+      protocol: 'PED-2026-777777',
+      evaluatedAt: '2026-10-18T11:00:00-03:00',
+    });
+
+    const { fixture, element } = await setup();
+
+    await goToFinalStep(fixture, element);
+    clickChoiceByLabel(element, 'WhatsApp');
+    await settle(fixture);
+    setInputValue(element, 'contact-value', '81999998888');
+    await settle(fixture);
+
+    const phoneInput = element.querySelector<HTMLInputElement>('#contact-value');
+    expect(phoneInput?.value).toBe('(81) 99999-8888');
+
+    submitForm(element);
+    await settle(fixture);
+
+    expect(pedagogicalServiceMock.submitEvaluation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contactChannel: 'whatsapp',
+        contactValue: '81999998888',
+      }),
+    );
+  });
+
+  it('should block the report when the contact phone is invalid', async () => {
+    const { fixture, element } = await setup();
+
+    await goToFinalStep(fixture, element);
+    clickChoiceByLabel(element, 'WhatsApp');
+    await settle(fixture);
+    setInputValue(element, 'contact-value', '1234');
+    submitForm(element);
+    await settle(fixture);
+
+    expect(element.textContent).toContain('Informe um telefone válido com DDD');
+    expect(pedagogicalServiceMock.submitEvaluation).not.toHaveBeenCalled();
+  });
+
   it('should not confirm the report when the API fails', async () => {
     pedagogicalServiceMock.submitEvaluation.mockRejectedValue(
       new Error('Serviço indisponível.'),

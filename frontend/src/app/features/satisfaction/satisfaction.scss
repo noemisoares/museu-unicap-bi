@@ -8,10 +8,22 @@
   padding-block: var(--space-md) var(--space-lg);
 }
 
+/*
+ * The form groups the Likert scale, the topics card and the submit button;
+ * as one flex column they keep the page rhythm instead of sitting glued
+ * together.
+ */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
 /* --- Kiosk header --- */
 
 .satisfaction-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
@@ -56,6 +68,11 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-sm);
+}
+
+/* Keeps the group label clear of the rating cards. */
+.likert-fieldset .field-label {
+  margin-bottom: var(--space-sm);
 }
 
 @media (min-width: 640px) {

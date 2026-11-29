@@ -1,0 +1,126 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.satisfaction-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .satisfaction-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .satisfaction-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.topic-highlight {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.likert-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .likert-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.likert-cell-value {
+  font-size: 16px;
+}
+
+/* --- Topic ranking --- */
+
+.topic-ranking {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.topic-rank-row {
+  display: grid;
+  grid-template-columns: 2.25rem 1.25rem minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--surface-container-high);
+}
+
+.topic-rank-row:last-child {
+  border-bottom: none;
+}
+
+@media (min-width: 768px) {
+  .topic-rank-row {
+    grid-template-columns: 2.25rem 1.25rem minmax(0, 1.5fr) 8rem minmax(6rem, 1fr) 3rem;
+  }
+}
+
+.rank-number {
+  color: var(--secondary-gold);
+  font-weight: 800;
+}
+
+.topic-rank-label {
+  overflow-wrap: anywhere;
+}
+
+.topic-rank-count {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .topic-rank-count {
+    display: block;
+    text-align: right;
+  }
+}
+
+.topic-rank-track {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .topic-rank-track {
+    display: block;
+  }
+}
+
+.topic-rank-value {
+  font-weight: 800;
+  color: var(--primary-container);
+  text-align: right;
+}
+
+/* --- Evaluation table --- */
+
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rating-badge--r1 { background: #fef2f2; color: #b91c1c; }
+.rating-badge--r2 { background: #fffbeb; color: #b45309; }
+.rating-badge--r3 { background: var(--surface-container); color: #4b5563; }
+.rating-badge--r4 { background: rgba(182, 134, 44, 0.12); color: var(--secondary); }
+.rating-badge--r5 { background: var(--success-container); color: var(--success); }

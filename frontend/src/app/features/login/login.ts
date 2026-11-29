@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormField, form, required } from '@angular/forms/signals';
+import { FormField, email, form, maxLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { environment } from '../../../environments/environment';
@@ -64,7 +64,14 @@ export class Login {
   });
 
   protected readonly loginForm = form(this.formModel, (s) => {
-    required(s.identifier, { message: 'Informe seu e-mail institucional ou matrícula.' });
+    required(s.identifier, { message: 'Informe seu e-mail institucional.' });
+    email(s.identifier, {
+      when: (ctx) => ctx.value().trim().length > 0,
+      message: 'Digite um e-mail institucional válido.',
+    });
+    maxLength(s.identifier, 254, {
+      message: 'O e-mail deve ter no máximo 254 caracteres.',
+    });
     required(s.password, { message: 'Informe sua senha de acesso.' });
   });
 
@@ -72,6 +79,14 @@ export class Login {
   protected readonly submitting = signal(false);
   protected readonly loginError = signal<string | null>(null);
   protected readonly passwordVisible = signal(false);
+
+  /** Trims accidental whitespace from the institutional e-mail. */
+  protected onIdentifierBlur(): void {
+    const identifier = this.formModel().identifier.trim();
+    if (identifier !== this.formModel().identifier) {
+      this.loginForm.identifier().value.set(identifier);
+    }
+  }
 
   protected togglePasswordVisibility(): void {
     this.passwordVisible.update((visible) => !visible);
@@ -105,7 +120,7 @@ export class Login {
     this.submitting.set(true);
     try {
       await this.authService.login({ identifier, password });
-      await this.router.navigate(['/admin/dashboard']);
+      await this.router.navigate(['/admin/visao-geral']);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Ocorreu um erro inesperado.';
       this.loginError.set(message);

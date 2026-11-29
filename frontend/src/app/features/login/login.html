@@ -55,16 +55,17 @@
 
       <form class="login-form" (submit)="onSubmit($event)" novalidate>
         <div class="stack-xs">
-          <label class="field-label" for="identifier">E-mail Institucional ou Matrícula</label>
+          <label class="field-label" for="identifier">E-mail Institucional</label>
           <div class="input-group">
             <span class="icon" aria-hidden="true">alternate_email</span>
             <input
               id="identifier"
               class="input"
-              type="text"
+              type="email"
               placeholder="coordenacao.cultura@unicap.br"
               autocomplete="username"
               [formField]="loginForm.identifier"
+              (blur)="onIdentifierBlur()"
             />
           </div>
           @if (fieldErrorMessage(loginForm.identifier); as message) {

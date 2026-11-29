@@ -1,0 +1,413 @@
+<section class="area-header">
+  <div>
+    <p class="t-caption overline-gold row">
+      <span class="icon icon-16" aria-hidden="true">school</span>
+      Formulário de professores e escolas
+    </p>
+    <h1 class="t-headline-md area-header-title">Pedagógico</h1>
+    <p class="t-body-md text-muted area-header-text">
+      Impacto educacional das visitas mediadas: escolas atendidas, estudantes,
+      adequação curricular e avaliação da mediação e dos materiais.
+    </p>
+  </div>
+  <div class="area-header-actions">
+    <label class="row period-select">
+      <span class="icon icon-18 text-primary" aria-hidden="true">calendar_today</span>
+      <span class="sr-only">Período de referência</span>
+      <select
+        [value]="selectedPeriod()"
+        (change)="onPeriodChange($event)"
+        aria-label="Período de referência"
+      >
+        <option value="semester">Semestre atual</option>
+        <option value="30d">Últimos 30 dias</option>
+        <option value="all">Todo o período</option>
+      </select>
+    </label>
+    <button class="btn btn--tonal btn--compact" type="button" (click)="retry()">
+      <span class="icon icon-18" aria-hidden="true">refresh</span>
+      Atualizar
+    </button>
+  </div>
+</section>
+
+@if (isLoading()) {
+  <div class="admin-state" role="status">
+    <span class="icon icon-32 spin" aria-hidden="true">progress_activity</span>
+    <p class="t-label-lg text-muted">Carregando avaliações pedagógicas…</p>
+  </div>
+} @else if (loadFailed()) {
+  <div class="card stack-sm">
+    <p class="feedback feedback--error" role="alert">
+      <span class="icon icon-18" aria-hidden="true">cloud_off</span>
+      Não foi possível carregar as avaliações pedagógicas.
+    </p>
+    <button class="btn btn--primary btn--compact retry-btn" type="button" (click)="retry()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (data(); as info) {
+  @if (info.total === 0) {
+    <p class="feedback feedback--info" role="status">
+      <span class="icon icon-18" aria-hidden="true">info</span>
+      Nenhuma avaliação pedagógica no período. Escolha outro período ou aguarde
+      novos formulários respondidos pelas escolas.
+    </p>
+  } @else {
+    <section class="pedagogical-kpis" aria-label="Indicadores pedagógicos">
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Avaliações pedagógicas</p>
+        <p class="kpi-value kpi-value--primary">{{ info.total }}</p>
+        <p class="t-caption text-muted">Formulários respondidos no período</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Escolas atendidas</p>
+        <p class="kpi-value">{{ info.schools }}</p>
+        <p class="t-caption text-muted">Instituições distintas</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Estudantes envolvidos</p>
+        <p class="kpi-value kpi-value--primary">{{ info.students | number: '1.0-0' }}</p>
+        <p class="t-caption text-muted">
+          Somatório de <code>qtd_estudantes</code>, sem duplicar a mesma visita
+        </p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Adequação curricular</p>
+        <p class="row kpi-rating-row">
+          <span class="kpi-value kpi-value--gold">{{ info.curriculumAvg | number: '1.0-1' }}</span>
+          <span class="t-caption kpi-sub">/ 5,0</span>
+        </p>
+        <p class="t-caption text-muted">Média das notas atribuídas pelas escolas</p>
+      </article>
+    </section>
+
+    <section class="highlight-grid" aria-label="Destaques qualitativos">
+      <article class="card highlight">
+        <span class="icon icon-24 text-primary" aria-hidden="true">support_agent</span>
+        <div>
+          <p class="t-caption text-muted kpi-label">Mediação excelente</p>
+          <p class="t-label-lg">{{ info.mediatorsExcellentPct }}% das escolas</p>
+        </div>
+      </article>
+      <article class="card highlight">
+        <span class="icon icon-24 text-gold" aria-hidden="true">menu_book</span>
+        <div>
+          <p class="t-caption text-muted kpi-label">Materiais adequados</p>
+          <p class="t-label-lg">{{ info.materialsAdequatePct }}% das escolas</p>
+        </div>
+      </article>
+      <article class="card highlight">
+        <span class="icon icon-24 text-primary" aria-hidden="true">event_repeat</span>
+        <div>
+          <p class="t-caption text-muted kpi-label">Novas visitas</p>
+          <p class="t-label-lg">{{ info.futureInterestPct }}% desejam reagendar</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="distribution-grid">
+      <article class="card stack-sm">
+        <h2 class="t-label-lg">Redes de ensino</h2>
+        <div class="stack-xs">
+          @for (entry of info.networkShare; track entry.label) {
+            <div class="distribution-row">
+              <div class="row bar-meta">
+                <span class="t-label-md bar-label">{{ entry.label }}</span>
+                <span class="t-label-md bar-value">{{ entry.percentage }}%</span>
+              </div>
+              <div class="mini-track">
+                <span class="mini-fill" [style.width.%]="entry.percentage"></span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <h2 class="t-label-lg">Ciclos de ensino</h2>
+        <div class="stack-xs">
+          @for (entry of info.cycleShare; track entry.label) {
+            <div class="distribution-row">
+              <div class="row bar-meta">
+                <span class="t-label-md bar-label">{{ entry.label }}</span>
+                <span class="t-label-md bar-value">{{ entry.percentage }}%</span>
+              </div>
+              <div class="mini-track">
+                <span class="mini-fill mini-fill--gold" [style.width.%]="entry.percentage"></span>
+              </div>
+            </div>
+          }
+        </div>
+        <p class="legend-note">
+          <span class="icon icon-16" aria-hidden="true">info</span>
+          A escola pode marcar vários ciclos, então os percentuais podem somar
+          mais de 100%.
+        </p>
+      </article>
+
+      <article class="card stack-sm">
+        <h2 class="t-label-lg">Avaliação da mediação</h2>
+        <div class="stack-xs">
+          @for (entry of info.mediatorDistribution; track entry.label) {
+            <div class="distribution-row">
+              <div class="row bar-meta">
+                <span class="t-label-md bar-label">{{ entry.label }}</span>
+                <span class="t-label-md bar-value">{{ entry.count }}</span>
+              </div>
+              <div class="mini-track">
+                <span class="mini-fill" [style.width.%]="entry.percentage"></span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <h2 class="t-label-lg">Materiais de apoio</h2>
+        <div class="stack-xs">
+          @for (entry of info.materialsDistribution; track entry.label) {
+            <div class="distribution-row">
+              <div class="row bar-meta">
+                <span class="t-label-md bar-label">{{ entry.label }}</span>
+                <span class="t-label-md bar-value">{{ entry.count }}</span>
+              </div>
+              <div class="mini-track">
+                <span class="mini-fill mini-fill--gold" [style.width.%]="entry.percentage"></span>
+              </div>
+            </div>
+          }
+        </div>
+      </article>
+    </section>
+
+    <section class="card data-card">
+      <header class="row section-head card-head-padded">
+        <span class="section-bar" aria-hidden="true"></span>
+        <h2 class="t-label-lg">Relação de escolas atendidas</h2>
+        <span class="t-caption text-muted">
+          {{ filteredSchools().length }} de {{ info.schools }} instituições
+        </span>
+      </header>
+
+      <div class="filter-bar">
+        <label class="filter-field filter-field--grow">
+          <span class="filter-label">Buscar instituição</span>
+          <span class="filter-search">
+            <span class="icon icon-18" aria-hidden="true">search</span>
+            <input
+              class="filter-control"
+              type="search"
+              [value]="query()"
+              (input)="onSearch($event)"
+              placeholder="Nome da escola…"
+              aria-label="Buscar instituição pelo nome"
+            />
+          </span>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Rede de ensino</span>
+          <select
+            class="filter-control"
+            [value]="networkFilter()"
+            (change)="onNetworkChange($event)"
+          >
+            <option value="">Todas as redes</option>
+            @for (option of networkOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Ciclo</span>
+          <select class="filter-control" [value]="cycleFilter()" (change)="onCycleChange($event)">
+            <option value="">Todos os ciclos</option>
+            @for (option of cycleOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <button class="btn btn--tonal btn--compact" type="button" (click)="clearFilters()">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table schools-table">
+          <thead>
+            <tr>
+              <th scope="col">Instituição</th>
+              <th scope="col">Rede</th>
+              <th scope="col">Ciclos</th>
+              <th scope="col">Estudantes</th>
+              <th scope="col">Adequação</th>
+              <th scope="col">Mediação</th>
+              <th scope="col">Materiais</th>
+              <th scope="col">Novas visitas</th>
+              <th scope="col">Última avaliação</th>
+              <th scope="col">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (school of pagedSchools(); track school.key) {
+              <tr>
+                <td>
+                  <p class="t-label-md school-name">{{ school.name }}</p>
+                  <p class="t-caption text-muted">
+                    {{ school.evaluations }} avaliação(ões)
+                  </p>
+                </td>
+                <td class="t-label-md">
+                  {{ school.networks.length > 0 ? networkLabel(school.networks[0]) : '—' }}
+                </td>
+                <td>
+                  <span class="table-inline-list">
+                    @for (cycle of school.cycles; track cycle) {
+                      <span class="pill-tag">{{ cycleLabel(cycle) }}</span>
+                    }
+                  </span>
+                </td>
+                <td class="t-label-md">{{ school.students | number: '1.0-0' }}</td>
+                <td class="t-label-md">{{ school.curriculumAvg | number: '1.0-1' }} / 5</td>
+                <td class="t-label-md">{{ mediatorLabel(school.latestMediators) }}</td>
+                <td class="t-label-md">{{ materialsLabel(school.latestMaterials) }}</td>
+                <td class="t-label-md">{{ school.futureInterestPct }}%</td>
+                <td class="t-label-md">{{ formatDate(school.lastEvaluationAt) }}</td>
+                <td>
+                  <button class="table-link" type="button" (click)="openSchool(school)">
+                    Ver ficha
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="10" class="table-empty">
+                  Nenhuma escola corresponde aos filtros selecionados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pager">
+        <span class="t-caption text-muted">
+          Exibindo {{ rangeStart() }}–{{ rangeEnd() }} de {{ filteredSchools().length }}
+        </span>
+        <div class="pager-actions">
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() <= 1"
+            (click)="goToPage(page() - 1)"
+          >
+            Anterior
+          </button>
+          <span class="t-caption text-muted">Página {{ page() }} de {{ totalPages() }}</span>
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Próxima
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <p class="legend-note">
+      <span class="icon icon-16" aria-hidden="true">info</span>
+      Regra do indicador de estudantes: somatório do campo
+      <code>qtd_estudantes</code> das avaliações pedagógicas. Quando a avaliação
+      está vinculada a uma visitação, o mesmo grupo não é somado duas vezes.
+      Avaliações do formulário web sem vínculo de visita são contadas
+      individualmente.
+    </p>
+  }
+}
+
+<app-modal
+  [open]="selectedSchool() !== null"
+  dialogLabel="Ficha da instituição"
+  (closed)="closeSchool()"
+>
+  @if (selectedSchool(); as school) {
+    <div class="detail-stack">
+      <div>
+        <p class="t-caption overline-gold">Instituição de ensino</p>
+        <h2 class="t-headline-sm">{{ school.name }}</h2>
+        <div class="table-inline-list modal-tags">
+          @for (network of school.networks; track network) {
+            <span class="pill-tag pill-tag--gold">{{ networkLabel(network) }}</span>
+          }
+          @for (cycle of school.cycles; track cycle) {
+            <span class="pill-tag">{{ cycleLabel(cycle) }}</span>
+          }
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <p class="detail-label">Estudantes</p>
+          <p class="detail-value">{{ school.students | number: '1.0-0' }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Avaliações</p>
+          <p class="detail-value">{{ school.evaluations }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Adequação média</p>
+          <p class="detail-value">{{ school.curriculumAvg | number: '1.0-1' }} / 5</p>
+        </div>
+        <div>
+          <p class="detail-label">Interesse em novas visitas</p>
+          <p class="detail-value">{{ school.futureInterestPct }}%</p>
+        </div>
+        <div>
+          <p class="detail-label">Última avaliação</p>
+          <p class="detail-value">{{ formatDateTime(school.lastEvaluationAt) }}</p>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Data</th>
+              <th scope="col">Estudantes</th>
+              <th scope="col">Currículo</th>
+              <th scope="col">Mediação</th>
+              <th scope="col">Materiais</th>
+              <th scope="col">Novas visitas</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (evaluation of selectedEvaluations(); track evaluation.id) {
+              <tr>
+                <td class="t-label-md">{{ formatDate(evaluation.createdAt) }}</td>
+                <td class="t-label-md">{{ evaluation.students }}</td>
+                <td class="t-label-md">{{ evaluation.curriculum }} / 5</td>
+                <td class="t-label-md">{{ mediatorLabel(evaluation.mediators) }}</td>
+                <td class="t-label-md">{{ materialsLabel(evaluation.materials) }}</td>
+                <td class="t-label-md">{{ evaluation.futureInterest ? 'Sim' : 'Não' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="legend-note">
+        <span class="icon icon-16" aria-hidden="true">info</span>
+        Ficha montada apenas com os dados enviados pela escola. O texto livre de
+        sugestões não é exibido por poder conter informação pessoal.
+      </p>
+
+      <div class="detail-modal-actions">
+        <button class="btn btn--tonal btn--compact" type="button" (click)="closeSchool()">
+          Fechar
+        </button>
+      </div>
+    </div>
+  }
+</app-modal>

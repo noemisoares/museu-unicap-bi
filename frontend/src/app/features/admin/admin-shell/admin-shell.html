@@ -1,0 +1,92 @@
+<header class="shell-header">
+  <div class="page shell-inner">
+    <!-- Area 1 — identity -->
+    <a class="shell-brand" routerLink="/admin/visao-geral" aria-label="Portal de Gestão UNICAP — Visão Geral">
+      <span class="shell-logo" aria-hidden="true">U</span>
+      <span class="shell-brand-text">
+        <span class="shell-brand-row">
+          <span class="shell-brand-name">UNICAP</span>
+          <span class="badge badge--gold">Portal de Gestão</span>
+        </span>
+        <span class="t-caption text-muted shell-brand-sub">
+          Espaço Cultural e Museu Universitário
+        </span>
+      </span>
+    </a>
+
+    <!-- Area 2 — administrative navigation -->
+    <nav class="shell-nav" aria-label="Áreas do portal de gestão">
+      @for (item of navItems; track item.path) {
+        <a
+          class="shell-nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="shell-nav-item--active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+        >
+          <span class="icon icon-18" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <!-- Area 3 — public shortcuts + user -->
+    <div class="shell-right">
+      <nav class="shell-public" aria-label="Formulários públicos (abrem em nova aba)">
+        @for (link of publicLinks; track link.path) {
+          <a
+            class="shell-public-link"
+            [href]="link.path"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.title]="'Abrir ' + link.label + ' em nova aba'"
+            [attr.aria-label]="'Abrir ' + link.label + ' em nova aba'"
+          >
+            <span class="icon icon-18" aria-hidden="true">{{ link.icon }}</span>
+            <span class="icon icon-16" aria-hidden="true">open_in_new</span>
+          </a>
+        }
+      </nav>
+
+      <div class="shell-user">
+        <span class="shell-user-text">
+          <span class="t-label-md shell-user-name">{{ displayName() }}</span>
+          @if (session()?.email) {
+            <span class="t-caption text-muted shell-user-email">{{ session()!.email }}</span>
+          }
+        </span>
+        <span class="shell-avatar" aria-hidden="true">
+          <span class="icon icon-18">account_circle</span>
+        </span>
+        <button class="btn btn--tonal btn--compact shell-logout" type="button" (click)="logout()">
+          <span class="icon icon-18" aria-hidden="true">logout</span>
+          <span class="shell-logout-label">Sair</span>
+          <span class="sr-only">do Portal de Gestão</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (logoutNotice(); as notice) {
+    <p class="page feedback feedback--error" role="alert">{{ notice }}</p>
+  }
+</header>
+
+<main class="page admin-main">
+  @if (demoModeActive) {
+    <p class="badge badge--demo shell-demo">
+      <span class="icon icon-16" aria-hidden="true">science</span>
+      Modo demonstração — dados simulados
+    </p>
+  }
+  <router-outlet />
+</main>
+
+<footer class="admin-footer">
+  <div class="page admin-footer-inner">
+    <p class="t-caption text-muted">
+      <strong class="text-primary">Universidade Católica de Pernambuco</strong>
+      • Rua do Príncipe, 526, Boa Vista, Recife - PE
+    </p>
+  </div>
+</footer>

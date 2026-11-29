@@ -11,7 +11,6 @@
 .login-card {
   width: 100%;
   max-width: 80rem;
-  min-height: 46rem;
   display: grid;
   grid-template-columns: 1fr;
   border-radius: var(--radius-xl);
@@ -20,9 +19,11 @@
   overflow: hidden;
 }
 
+/* The tall two-column card is only enforced when the columns sit side by side. */
 @media (min-width: 1024px) {
   .login-card {
     grid-template-columns: 5fr 7fr;
+    min-height: 46rem;
   }
 }
 
@@ -44,6 +45,7 @@
 
 .banner-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
@@ -103,6 +105,27 @@
   justify-content: center;
   gap: var(--space-lg);
   padding: var(--space-lg);
+}
+
+/* Stacked layout: keep the banner compact so the form stays close to the fold. */
+@media (max-width: 1023px) {
+  .login-banner {
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+
+  .banner-message {
+    max-width: none;
+  }
+
+  .banner-headline {
+    font-size: 26px;
+    line-height: 34px;
+  }
+
+  .login-side {
+    padding: var(--space-md);
+  }
 }
 
 @media (min-width: 1024px) {

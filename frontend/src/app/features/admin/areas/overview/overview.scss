@@ -1,0 +1,121 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.overview-kpis {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .overview-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .overview-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.period-select {
+  background: var(--surface-container-low);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+
+.period-select select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 1024px) {
+  .demo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ranking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ranking-row {
+  justify-content: space-between;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--surface-container-high);
+}
+
+.ranking-row:last-child {
+  border-bottom: none;
+}
+
+.ranking-value {
+  font-weight: 800;
+  color: var(--primary-container);
+}
+
+.topic-row {
+  background: var(--surface);
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.625rem;
+}
+
+.topic-label {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.topic-share {
+  font-weight: 700;
+}
+
+.likert-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .likert-summary {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.likert-cell-value {
+  font-size: 16px;
+}
+
+.retry-btn {
+  align-self: flex-start;
+}
+
+.inline-link {
+  color: var(--primary-container);
+  font-weight: 600;
+}
+
+.inline-link:hover {
+  text-decoration: underline;
+}
+
+.area-header .overline-gold {
+  margin-bottom: var(--space-xs);
+}

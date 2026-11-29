@@ -64,6 +64,23 @@ export class UnidadeDetail {
     ]);
   }
 
+  /** Opens the card only when the keyboard event targets the card itself. */
+  protected onCardKeydown(event: KeyboardEvent, modeloId: string): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      void this.goToModelo(modeloId);
+    }
+  }
+
+  /** Prevents the inner button click from also triggering the card click. */
+  protected onOpenClick(event: Event, modeloId: string): void {
+    event.stopPropagation();
+    void this.goToModelo(modeloId);
+  }
+
   protected statusLabel(status: Modelo['status']): string {
     const labels: Record<Modelo['status'], string> = {
       ativo: 'Ativo',

@@ -1,99 +1,70 @@
-<!-- Detalhe de uma mostra / modelo vinculado a uma unidade. -->
-<header class="page-header">
-  <div class="page-header-inner row">
-    <button
-      class="btn btn--tonal btn--compact back-btn"
-      type="button"
-      (click)="goBackToUnidade()"
-      aria-label="Voltar à unidade"
-    >
+<div class="modelo-detail">
+  <div class="detail-toolbar">
+    <button class="btn btn--tonal btn--compact" type="button" (click)="goBackToUnidade()">
       <span class="icon icon-18" aria-hidden="true">arrow_back</span>
       Voltar à unidade
     </button>
-    <div class="title-wrapper">
-      <h1 class="t-headline-md">{{ modelo()?.nome ?? 'Mostra' }}</h1>
-      <p class="t-caption text-muted">
-        {{ statusLabel(modelo()?.status ?? 'ativo') }} •
-        {{ modelo()?.tipo ?? '—' }}
-      </p>
-    </div>
   </div>
-</header>
 
-<main class="page modelo-detail">
   @if (isLoading()) {
-    <div class="empty-state row stack-sm" role="status">
+    <div class="admin-state" role="status">
       <span class="icon icon-32 spin" aria-hidden="true">progress_activity</span>
       <p class="t-label-lg text-muted">Carregando mostra…</p>
     </div>
   } @else if (loadFailed()) {
-    <div class="empty-state row stack-sm">
+    <div class="card stack-sm">
       <p class="feedback feedback--error" role="alert">
         <span class="icon icon-18" aria-hidden="true">cloud_off</span>
         Não foi possível carregar a mostra.
       </p>
-      <button
-        class="btn btn--primary btn--compact"
-        type="button"
-        (click)="goBackToUnidade()"
-      >
+      <button class="btn btn--primary btn--compact retry-btn" type="button" (click)="goBackToUnidade()">
         Voltar à unidade
       </button>
     </div>
   } @else if (modelo(); as m) {
-    <section class="modelo-info card stack-sm">
-      <div class="modelo-status row">
-        <span
-          class="status-badge"
-          [class.status-badge--ativo]="m.status === 'ativo'"
-        >
+    <section class="area-header">
+      <div>
+        <p class="t-caption overline-gold row">
+          <span class="icon icon-16" aria-hidden="true">collections</span>
+          Mostra da unidade
+        </p>
+        <h1 class="t-headline-md area-header-title">{{ m.nome }}</h1>
+        <p class="t-body-md text-muted area-header-text">
+          {{ statusLabel(m.status) }} • {{ m.tipo ?? 'Tipo não informado' }}
+        </p>
+      </div>
+      <div class="area-header-actions">
+        <span class="modelo-status" [class.modelo-status--active]="m.status === 'ativo'">
           {{ statusLabel(m.status) }}
         </span>
       </div>
-
-      @if (m.descricao) {
-        <p class="t-body-md modelo-desc">{{ m.descricao }}</p>
-      }
-
-      <div class="modelo-meta grid">
-        <div class="meta-item">
-          <span class="t-caption text-muted meta-label">Tipo</span>
-          <p class="t-label-md meta-value">{{ m.tipo ?? '—' }}</p>
-        </div>
-        <div class="meta-item">
-          <span class="t-caption text-muted meta-label">Status</span>
-          <p class="t-label-md meta-value">{{ statusLabel(m.status) }}</p>
-        </div>
-        <div class="meta-item">
-          <span class="t-caption text-muted meta-label">Início</span>
-          <p class="t-label-md meta-value">{{ formatDate(m.dataInicio) ?? '—' }}</p>
-        </div>
-        @if (m.dataFim) {
-          <div class="meta-item">
-            <span class="t-caption text-muted meta-label">Término</span>
-            <p class="t-label-md meta-value">{{ formatDate(m.dataFim) }}</p>
-          </div>
-        }
-        @if (m.curador) {
-          <div class="meta-item">
-            <span class="t-caption text-muted meta-label">Curador</span>
-            <p class="t-label-md meta-value">{{ m.curador }}</p>
-          </div>
-        }
-      </div>
     </section>
 
-    <section class="actions card stack-sm">
-      <div class="actions-row">
-        <button
-          class="btn btn--tonal btn--compact"
-          type="button"
-          (click)="goBackToUnidade()"
-        >
-          <span class="icon icon-18" aria-hidden="true">arrow_back</span>
-          Voltar à unidade
-        </button>
+    <section class="card stack-sm">
+      <h2 class="t-label-lg">Sobre a mostra</h2>
+      <p class="t-body-md">{{ m.descricao || 'Descrição não cadastrada.' }}</p>
+      <div class="detail-grid info-grid">
+        <div>
+          <p class="detail-label">Tipo</p>
+          <p class="detail-value">{{ m.tipo ?? '—' }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Status</p>
+          <p class="detail-value">{{ statusLabel(m.status) }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Início</p>
+          <p class="detail-value">{{ formatDate(m.dataInicio) ?? '—' }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Término</p>
+          <p class="detail-value">{{ formatDate(m.dataFim) ?? '—' }}</p>
+        </div>
+        <div>
+          <p class="detail-label">Curador</p>
+          <p class="detail-value">{{ m.curador ?? '—' }}</p>
+        </div>
       </div>
     </section>
   }
-</main>
+</div>

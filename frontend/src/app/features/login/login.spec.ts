@@ -32,7 +32,7 @@ describe('Login', () => {
     TestBed.configureTestingModule({
       imports: [Login],
       providers: [
-        provideRouter([{ path: 'admin/dashboard', component: AdminDashboardStub }]),
+        provideRouter([{ path: 'admin/visao-geral', component: AdminDashboardStub }]),
         { provide: AuthService, useValue: authServiceMock },
       ],
     });
@@ -45,7 +45,7 @@ describe('Login', () => {
     submitForm(element);
     await settle(fixture);
 
-    expect(element.textContent).toContain('Informe seu e-mail institucional ou matrícula.');
+    expect(element.textContent).toContain('Informe seu e-mail institucional.');
     expect(authServiceMock.login).not.toHaveBeenCalled();
   });
 
@@ -67,7 +67,7 @@ describe('Login', () => {
       identifier: 'curadoria.arte@unicap.br',
       password: 'unicap2026',
     });
-    expect(location.path()).toBe('/admin/dashboard');
+    expect(location.path()).toBe('/admin/visao-geral');
   });
 
   it('should show the server message and stay on the page after invalid credentials', async () => {

@@ -15,8 +15,16 @@
   margin-bottom: var(--space-lg);
 }
 
+.topbar-meta {
+  flex-wrap: wrap;
+  row-gap: 0.5rem;
+}
+
+/* Long terminal names must wrap instead of forcing a horizontal scroll. */
 .topbar-terminal {
   gap: 0.5rem;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .topbar-location {
@@ -73,8 +81,10 @@
   position: relative;
   min-height: 176px;
   display: flex;
-  align-items: center;
+  /* Keeps the decorative icon clear of the caption overlay at every width. */
+  align-items: flex-start;
   justify-content: center;
+  padding-top: var(--space-md);
   background:
     radial-gradient(circle at 25% 20%, rgba(254, 198, 102, 0.25), transparent 55%),
     linear-gradient(160deg, var(--primary-container), var(--primary));
@@ -135,9 +145,17 @@
 
 .step-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
+}
+
+/* The title block keeps its width; the requirement badge wraps below it on
+   narrow screens instead of squeezing the heading into a narrow column. */
+.step-header > .row {
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 
 /* Visit-type selectable tiles */
@@ -225,13 +243,6 @@
   }
 }
 
-/* Wrapped single-select chips */
-.chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
 .choice--pill-sm {
   min-height: 40px;
   padding-inline: 1rem;
@@ -296,7 +307,8 @@
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: var(--surface-container);
+  background: var(--surface-container-lowest);
+  border: 1.5px solid var(--outline-variant);
   color: var(--on-primary);
   display: inline-flex;
   align-items: center;
@@ -312,6 +324,7 @@
 
 .consent:has(input:checked) .consent-box {
   background: var(--primary-container);
+  border-color: var(--primary-container);
 }
 
 .consent:has(input:checked) .consent-box .icon {
@@ -344,6 +357,13 @@
   box-shadow: var(--shadow-3);
 }
 
+@media (max-width: 639px) {
+  /* Phones: keep the action bar in the flow so it never hides form fields. */
+  .action-bar {
+    position: static;
+  }
+}
+
 @media (min-width: 640px) {
   .action-bar {
     flex-direction: row;
@@ -368,12 +388,13 @@
 
 .action-submit {
   width: 100%;
-  min-width: 280px;
+  min-width: 0;
 }
 
 @media (min-width: 640px) {
   .action-submit {
     width: auto;
+    min-width: 280px;
   }
 }
 

@@ -331,11 +331,19 @@
                   id="contact-phone"
                   class="input"
                   type="tel"
+                  inputmode="tel"
                   placeholder="(81) 99999-9999"
                   autocomplete="tel"
                   [formField]="checkInForm.phone"
+                  (input)="onPhoneInput($event)"
                 />
               </div>
+              @if (fieldErrorMessage(checkInForm.phone); as message) {
+                <p class="field-error">
+                  <span class="icon icon-16" aria-hidden="true">error</span>
+                  {{ message }}
+                </p>
+              }
             </div>
             <div class="stack-xs">
               <label class="field-label" for="contact-email">
@@ -350,6 +358,7 @@
                   placeholder="visitante@exemplo.com.br"
                   autocomplete="email"
                   [formField]="checkInForm.email"
+                  (blur)="onEmailBlur()"
                 />
               </div>
               @if (fieldErrorMessage(checkInForm.email); as message) {
@@ -372,12 +381,31 @@
               Geral de Proteção de Dados (LGPD).
             </span>
           </label>
+          @if (contactWithoutConsent()) {
+            <p class="feedback feedback--info" role="status">
+              <span class="icon icon-18" aria-hidden="true">verified_user</span>
+              Você informou um telefone/e-mail. Marque a autorização acima para que
+              possamos usar esse contato — sem ela, nenhuma mensagem será enviada.
+            </p>
+          }
+          @if (fieldErrorMessage(checkInForm.communicationConsent); as message) {
+            <p class="field-error" role="alert">
+              <span class="icon icon-16" aria-hidden="true">error</span>
+              {{ message }}
+            </p>
+          }
         </div>
       </section>
 
       <!-- Submission feedback -->
+      @if (submitBlocked()) {
+        <p class="feedback feedback--error action-feedback" role="alert">
+          <span class="icon icon-18" aria-hidden="true">error</span>
+          Check-in ainda não concluído: revise os campos destacados em vermelho.
+        </p>
+      }
       @if (submitError(); as message) {
-        <p class="feedback feedback--error" role="alert">
+        <p class="feedback feedback--error action-feedback" role="alert">
           <span class="icon icon-18" aria-hidden="true">cloud_off</span>
           {{ message }}
         </p>

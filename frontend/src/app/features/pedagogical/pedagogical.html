@@ -365,9 +365,11 @@
                 id="contact-value"
                 class="input"
                 type="tel"
-                placeholder="(81) 9XXXX-XXXX ou ramal escolar"
+                inputmode="tel"
+                placeholder="(81) 99999-9999"
                 autocomplete="tel"
                 [formField]="pedagogicalForm.contactValue"
+                (input)="onContactValueInput($event)"
               />
               @if (fieldErrorMessage(pedagogicalForm.contactValue); as message) {
                 <p class="field-error">

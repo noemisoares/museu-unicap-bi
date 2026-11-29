@@ -6,10 +6,11 @@ import {
   UnidadesPage,
 } from '../models/unidade.models';
 
-// TODO: Replace mock data with Supabase queries once core.unidade and core.modelo
-// tables are created and RPCs are implemented in the database.
+// Unidades e mostras são cadastro fixo do próprio projeto (não existem tabelas
+// core.unidade/core.modelo no Supabase). Esta lista é a fonte de verdade e não
+// deve ser substituída por consultas ao banco.
 
-const MOCK_UNIDADES: Unidade[] = [
+const UNIDADES_FIXAS: Unidade[] = [
   {
     id: 'unidade-01',
     nome: 'Espaço Cultural UNICAP',
@@ -60,7 +61,7 @@ const MOCK_UNIDADES: Unidade[] = [
   },
 ];
 
-const MOCK_MODELOS: Record<string, Modelo[]> = {
+const MODELOS_FIXOS: Record<string, Modelo[]> = {
   'unidade-01': [
     {
       id: 'modelo-01',
@@ -108,9 +109,8 @@ const MOCK_MODELOS: Record<string, Modelo[]> = {
 /**
  * Service for unidade (exhibition space) and modelo (exhibition show) data.
  *
- * Currently backed by mock data — Supabase tables core.unidade/core.modelo
- * are not yet created. When those tables and RPCs are ready, replace the
- * method bodies with Supabase calls.
+ * Backed by the fixed in-project catalogue: these spaces are not stored in
+ * Supabase, so no table/RPC is queried for them.
  */
 @Injectable({ providedIn: 'root' })
 export class UnidadeService {
@@ -119,7 +119,7 @@ export class UnidadeService {
   }
 
   async getUnidadeById(id: string): Promise<Unidade> {
-    const unidade = MOCK_UNIDADES.find((u) => u.id === id);
+    const unidade = UNIDADES_FIXAS.find((u) => u.id === id);
     if (!unidade) {
       throw new Error(`Unidade ${id} não encontrada.`);
     }
@@ -127,11 +127,11 @@ export class UnidadeService {
   }
 
   async getModelosByUnidade(unidadeId: string): Promise<Modelo[]> {
-    return MOCK_MODELOS[unidadeId] ?? [];
+    return MODELOS_FIXOS[unidadeId] ?? [];
   }
 
   async getModeloById(unidadeId: string, modeloId: string): Promise<Modelo> {
-    const modelos = MOCK_MODELOS[unidadeId] ?? [];
+    const modelos = MODELOS_FIXOS[unidadeId] ?? [];
     const modelo = modelos.find((m) => m.id === modeloId);
     if (!modelo) {
       throw new Error(`Modelo ${modeloId} não encontrado na unidade ${unidadeId}.`);
@@ -140,7 +140,7 @@ export class UnidadeService {
   }
 
   private getMockUnidades(filter?: UnidadesFilter): Promise<UnidadesPage> {
-    let result = [...MOCK_UNIDADES];
+    let result = [...UNIDADES_FIXAS];
 
     if (filter?.busca) {
       const q = filter.busca.toLowerCase();

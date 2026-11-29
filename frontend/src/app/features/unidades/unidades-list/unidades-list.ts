@@ -44,8 +44,10 @@ export class UnidadesList {
   protected async loadUnidades(): Promise<void> {
     this.unidades.set(undefined);
     try {
+      // Unchecked means "all statuses"; passing false would filter only the
+      // inactive units, which is not what the checkbox promises.
       const page = await this.unidadeService.getUnidades({
-        ativo: this.onlyActive(),
+        ativo: this.onlyActive() ? true : undefined,
         page: 1,
         pageSize: 50,
       });
@@ -68,5 +70,22 @@ export class UnidadesList {
 
   protected async goToUnidade(id: string): Promise<void> {
     await this.router.navigate(['/admin/unidades', id]);
+  }
+
+  /** Opens the card only when the keyboard event targets the card itself. */
+  protected onCardKeydown(event: KeyboardEvent, id: string): void {
+    if (event.target !== event.currentTarget) {
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      void this.goToUnidade(id);
+    }
+  }
+
+  /** Prevents the inner button click from also triggering the card click. */
+  protected onOpenClick(event: Event, id: string): void {
+    event.stopPropagation();
+    void this.goToUnidade(id);
   }
 }

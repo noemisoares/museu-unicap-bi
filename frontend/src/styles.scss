@@ -477,6 +477,31 @@ a {
   opacity: 1;
 }
 
+/*
+ * A selected choice paints a dark institutional background. Utility colour
+ * classes on its children (.text-muted, .text-gold, …) would otherwise keep
+ * their own colour and become unreadable, so they inherit the selected text
+ * colour instead.
+ */
+.choice:has(input:checked) .text-muted,
+.choice:has(input:checked) .text-gold,
+.choice:has(input:checked) .text-primary,
+.choice:has(input:checked) .overline-gold,
+.choice:has(input:checked) .scale-caption {
+  color: inherit;
+}
+
+/*
+ * Wrapped single/multi-select chips shared by the kiosk forms. Kept global so
+ * every page that uses .chip-row gets the same spacing (it used to live only
+ * in the check-in styles, leaving the other forms with gap: 0).
+ */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
 /* ------------------------------- Inputs --------------------------------- */
 
 .field-label {
@@ -676,6 +701,7 @@ a {
 }
 
 .bar-fill {
+  display: block;
   height: 100%;
   border-radius: var(--radius-full);
   background: var(--primary-container);
@@ -1089,3 +1115,481 @@ a {
   background: #f3e8ff;
   color: #6b21a8;
 }
+
+/* ============================================================================
+   Portal de Gestão — shared administrative primitives
+   Used by the admin shell and by the Visão Geral / Satisfação / Pedagógico /
+   Contatos / Unidades areas. Kept global so each area's component style stays
+   small and visually consistent.
+   ========================================================================== */
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-block: var(--space-lg);
+  min-height: 60vh;
+}
+
+.admin-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) 0;
+}
+
+.area-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--surface-container-high);
+}
+
+@media (min-width: 1024px) {
+  .area-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+.area-header-title {
+  color: var(--primary-container);
+}
+
+.area-header-text {
+  max-width: 46rem;
+  margin-top: var(--space-xs);
+}
+
+.area-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.area-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+@media (min-width: 1024px) {
+  .area-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .area-grid--wide {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.area-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.section-sub {
+  margin-top: var(--space-xs);
+}
+
+/* --- Filters ------------------------------------------------------------ */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.filter-field--grow {
+  flex: 1 1 220px;
+}
+
+.filter-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.filter-control {
+  min-height: 40px;
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-sm);
+  background: var(--surface-container-lowest);
+  color: var(--on-surface);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 var(--space-sm);
+  width: 100%;
+}
+
+select.filter-control {
+  cursor: pointer;
+}
+
+.filter-control:focus-visible {
+  outline: 2px solid var(--primary-container);
+  outline-offset: 1px;
+}
+
+.filter-search {
+  position: relative;
+}
+
+.filter-search .icon {
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--outline);
+  pointer-events: none;
+}
+
+.filter-search .filter-control {
+  padding-left: 2.25rem;
+}
+
+.filter-count {
+  margin-left: auto;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+/* --- Data cards / tables ------------------------------------------------ */
+
+.data-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-link {
+  border: none;
+  background: transparent;
+  color: var(--primary-container);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.table-link:hover {
+  text-decoration: underline;
+}
+
+.table-sub {
+  color: var(--on-surface-variant);
+  margin-top: 2px;
+}
+
+.table-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--surface-container-high);
+  background: var(--surface);
+}
+
+.pager-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.table-empty {
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  color: var(--on-surface-variant);
+}
+
+.table-empty--error {
+  color: var(--error);
+}
+
+/* --- Metrics & mini charts --------------------------------------------- */
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--surface-container-high);
+}
+
+.metric-row:last-child {
+  border-bottom: none;
+}
+
+.metric-row-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metric-row-value {
+  font-weight: 800;
+  color: var(--primary-container);
+  white-space: nowrap;
+}
+
+.mini-track {
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--surface-container-highest);
+  overflow: hidden;
+}
+
+.mini-fill {
+  /* Rendered as <span>: without block display the width/height are ignored
+     and the track looked empty (gray) instead of showing the value. */
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--primary-container);
+}
+
+.mini-fill--gold {
+  background: var(--secondary-gold);
+}
+
+.column-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  height: 180px;
+  padding-top: var(--space-sm);
+  overflow-x: auto;
+}
+
+.column-chart-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  flex: 1 0 44px;
+  height: 100%;
+  min-width: 44px;
+}
+
+.column-chart-track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  background: var(--surface-container-low);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.column-chart-bar {
+  width: 100%;
+  background: var(--primary-container);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  min-height: 3px;
+}
+
+.column-chart-bar--gold {
+  background: var(--secondary-gold);
+}
+
+.column-chart-label {
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+}
+
+.column-chart-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-container);
+}
+
+.legend-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--on-surface-variant);
+}
+
+/* --- Detail panels / modals -------------------------------------------- */
+
+.detail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  text-align: left;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-md);
+}
+
+.detail-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--on-surface-variant);
+}
+
+.detail-value {
+  margin-top: 2px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.detail-modal {
+  max-width: 40rem;
+}
+
+.detail-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pill-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill-tag--gold {
+  background: var(--secondary-fixed);
+  color: var(--on-secondary-fixed);
+}
+
+/* --- Shortcuts between areas ------------------------------------------- */
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .shortcut-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .shortcut-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.shortcut {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--surface-container-high);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-decoration: none;
+  color: var(--on-surface);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.shortcut:hover {
+  border-color: var(--primary-container);
+  background: var(--surface-container-lowest);
+}
+
+.shortcut-label {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.shortcut-caption {
+  display: block;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--on-surface-variant);
+}
+
+.admin-footer {
+  background: var(--surface-container-lowest);
+  border-top: 1px solid var(--surface-container-high);
+  padding-block: var(--space-md);
+  margin-top: var(--space-xl);
+}
+
+.admin-footer-inner {
+  justify-content: center;
+  text-align: center;
+}
+
+/* Period selector shared by the analytical areas. */
+.period-select {
+  background: var(--surface-container-low);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+
+.period-select select {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-surface);
+  cursor: pointer;
+}
+
+.retry-btn {
+  align-self: flex-start;
+}
+
+.inline-link {
+  color: var(--primary-container);
+  font-weight: 600;
+}
+
+.inline-link:hover {
+  text-decoration: underline;
+}
+
+.card-head-padded {
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+

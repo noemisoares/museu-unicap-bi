@@ -1,0 +1,361 @@
+<section class="area-header">
+  <div>
+    <p class="t-caption overline-gold row">
+      <span class="icon icon-16" aria-hidden="true">mood</span>
+      Totem de saída • avaliações anônimas
+    </p>
+    <h1 class="t-headline-md area-header-title">Satisfação</h1>
+    <p class="t-body-md text-muted area-header-text">
+      Notas da escala Likert, tópicos selecionados e consulta individual de cada
+      avaliação. Nenhuma avaliação é associada a um visitante identificado.
+    </p>
+  </div>
+  <div class="area-header-actions">
+    <label class="row period-select">
+      <span class="icon icon-18 text-primary" aria-hidden="true">calendar_today</span>
+      <span class="sr-only">Período de referência</span>
+      <select
+        [value]="selectedPeriod()"
+        (change)="onPeriodChange($event)"
+        aria-label="Período de referência"
+      >
+        <option value="semester">Semestre atual</option>
+        <option value="30d">Últimos 30 dias</option>
+        <option value="all">Todo o período</option>
+      </select>
+    </label>
+    <button class="btn btn--tonal btn--compact" type="button" (click)="retry()">
+      <span class="icon icon-18" aria-hidden="true">refresh</span>
+      Atualizar
+    </button>
+  </div>
+</section>
+
+@if (isLoading()) {
+  <div class="admin-state" role="status">
+    <span class="icon icon-32 spin" aria-hidden="true">progress_activity</span>
+    <p class="t-label-lg text-muted">Carregando avaliações…</p>
+  </div>
+} @else if (loadFailed()) {
+  <div class="card stack-sm">
+    <p class="feedback feedback--error" role="alert">
+      <span class="icon icon-18" aria-hidden="true">cloud_off</span>
+      Não foi possível carregar as avaliações de satisfação.
+    </p>
+    <button class="btn btn--primary btn--compact retry-btn" type="button" (click)="retry()">
+      Tentar novamente
+    </button>
+  </div>
+} @else if (data(); as info) {
+  @if (info.total === 0) {
+    <p class="feedback feedback--info" role="status">
+      <span class="icon icon-18" aria-hidden="true">info</span>
+      Nenhuma avaliação registrada no período. Escolha outro período ou aguarde
+      novos registros no totem de saída.
+    </p>
+  } @else {
+    <section class="satisfaction-kpis" aria-label="Indicadores de satisfação">
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Avaliações recebidas</p>
+        <p class="kpi-value kpi-value--primary">{{ info.total | number: '1.0-0' }}</p>
+        <p class="t-caption text-muted">Registros anônimos no período</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Média geral</p>
+        <p class="row kpi-rating-row">
+          <span class="kpi-value">{{ info.average | number: '1.0-1' }}</span>
+          <span class="t-caption kpi-sub">/ 5,0</span>
+        </p>
+        <p class="t-caption text-muted">Escala Likert de 1 a 5</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Avaliações positivas</p>
+        <p class="kpi-value kpi-value--success">{{ info.positivePct | number: '1.0-1' }}%</p>
+        <p class="t-caption text-muted">Notas 4 e 5 sobre o total do período</p>
+      </article>
+      <article class="card kpi">
+        <p class="t-caption text-muted kpi-label">Tópico mais selecionado</p>
+        @if (info.topicRanking.length > 0) {
+          <p class="kpi-value kpi-value--gold topic-highlight">{{ info.topicRanking[0].label }}</p>
+          <p class="t-caption text-muted">
+            {{ info.topicRanking[0].mentions }} seleções •
+            {{ info.topicRanking[0].percentage }}% das avaliações
+          </p>
+        } @else {
+          <p class="kpi-value kpi-value--gold">—</p>
+          <p class="t-caption text-muted">Nenhum tópico selecionado</p>
+        }
+      </article>
+    </section>
+
+    <section class="area-grid area-grid--2">
+      <article class="card stack-sm">
+        <header class="row section-head">
+          <span class="section-bar" aria-hidden="true"></span>
+          <h2 class="t-label-lg">Distribuição das notas</h2>
+          <span class="badge badge--success">{{ info.positivePct }}% aprovação</span>
+        </header>
+        <div class="likert-summary">
+          @for (entry of info.ratingDistribution; track entry.rating) {
+            <div class="likert-cell likert-cell--r{{ entry.rating }}">
+              <span class="icon icon-24" aria-hidden="true">{{ ratingIcons[entry.rating] }}</span>
+              <span class="likert-cell-value">{{ entry.percentage }}%</span>
+              <span class="likert-cell-caption">{{ entry.count }} votos</span>
+            </div>
+          }
+        </div>
+        <div class="rating-bar" role="img" aria-label="Distribuição percentual das notas de 1 a 5">
+          @for (entry of info.ratingDistribution; track entry.rating) {
+            <span
+              class="rating-segment rating-segment--r{{ entry.rating }}"
+              [style.width.%]="entry.percentage"
+            ></span>
+          }
+        </div>
+      </article>
+
+      <article class="card stack-sm">
+        <header class="row section-head">
+          <span class="section-bar section-bar--gold" aria-hidden="true"></span>
+          <h2 class="t-label-lg">Evolução mensal</h2>
+          <span class="badge badge--tonal">Média das notas</span>
+        </header>
+        @if (info.monthly.length === 0) {
+          <p class="t-caption text-muted">Sem avaliações no período.</p>
+        } @else {
+          <div class="column-chart" role="img" [attr.aria-label]="monthlyAria(info)">
+            @for (entry of info.monthly; track entry.month) {
+              <div class="column-chart-item" [attr.title]="entry.count + ' avaliações'">
+                <span class="column-chart-value">{{ entry.average }}</span>
+                <div class="column-chart-track">
+                  <span
+                    class="column-chart-bar column-chart-bar--gold"
+                    [style.height.%]="averageHeight(entry.average)"
+                  ></span>
+                </div>
+                <span class="column-chart-label">{{ entry.label }}</span>
+              </div>
+            }
+          </div>
+          <p class="legend-note">
+            <span class="icon icon-16" aria-hidden="true">info</span>
+            Altura proporcional à média mensal (máximo 5). O volume de avaliações
+            aparece ao passar o cursor ou no leitor de tela.
+          </p>
+        }
+      </article>
+    </section>
+
+    <section class="card stack-sm">
+      <header class="row section-head">
+        <span class="section-bar" aria-hidden="true"></span>
+        <h2 class="t-label-lg">Ranking de tópicos</h2>
+        <span class="badge badge--tonal">Múltipla escolha</span>
+      </header>
+      @if (info.topicRanking.length === 0) {
+        <p class="t-caption text-muted">Nenhum tópico foi selecionado no período.</p>
+      } @else {
+        <div class="topic-ranking">
+          @for (topic of info.topicRanking; track topic.topicId; let index = $index) {
+            <div class="topic-rank-row">
+              <span class="t-label-md rank-number">{{ index + 1 }}º</span>
+              <span class="icon icon-18 text-primary" aria-hidden="true">{{ topic.icon }}</span>
+              <span class="t-label-md topic-rank-label">{{ topic.label }}</span>
+              <span class="t-caption text-muted topic-rank-count">
+                {{ topic.mentions }} seleções
+              </span>
+              <div class="mini-track topic-rank-track">
+                <span class="mini-fill" [style.width.%]="topic.percentage"></span>
+              </div>
+              <span class="t-label-md topic-rank-value">{{ topic.percentage }}%</span>
+            </div>
+          }
+        </div>
+        <p class="legend-note">
+          <span class="icon icon-16" aria-hidden="true">info</span>
+          A avaliação permite vários tópicos. Os percentuais são calculados sobre
+          o total de avaliações do período e podem somar mais de 100%.
+        </p>
+      }
+    </section>
+
+    <section class="card data-card stack-sm">
+      <header class="row section-head card-head-padded">
+        <span class="section-bar" aria-hidden="true"></span>
+        <h2 class="t-label-lg">Avaliações registradas</h2>
+        <span class="t-caption text-muted">
+          {{ filtered().length }} de {{ info.total }} avaliações
+        </span>
+      </header>
+
+      <div class="filter-bar">
+        <label class="filter-field filter-field--grow">
+          <span class="filter-label">Buscar por protocolo</span>
+          <span class="filter-search">
+            <span class="icon icon-18" aria-hidden="true">search</span>
+            <input
+              class="filter-control"
+              type="search"
+              [value]="query()"
+              (input)="onSearch($event)"
+              placeholder="Ex.: SAT-2026-123456"
+              aria-label="Buscar avaliação por protocolo"
+            />
+          </span>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Nota</span>
+          <select class="filter-control" [value]="ratingFilter()" (change)="onRatingChange($event)">
+            <option value="all">Todas as notas</option>
+            @for (option of ratingOptions; track option.value) {
+              <option [value]="option.value">{{ option.value }} — {{ option.label }}</option>
+            }
+          </select>
+        </label>
+        <label class="filter-field">
+          <span class="filter-label">Tópico</span>
+          <select class="filter-control" [value]="topicFilter()" (change)="onTopicChange($event)">
+            <option value="">Todos os tópicos</option>
+            @for (topic of info.topicRanking; track topic.topicId) {
+              <option [value]="topic.topicId">{{ topic.label }}</option>
+            }
+          </select>
+        </label>
+        <button class="btn btn--tonal btn--compact" type="button" (click)="clearFilters()">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Protocolo</th>
+              <th scope="col">Data e hora</th>
+              <th scope="col">Nota</th>
+              <th scope="col">Tópicos selecionados</th>
+              <th scope="col">Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of paged(); track row.id) {
+              <tr>
+                <td class="t-label-md">{{ row.protocol ?? 'Sem protocolo' }}</td>
+                <td class="t-label-md">{{ formatDateTime(row.createdAt) }}</td>
+                <td>
+                  <span class="rating-badge rating-badge--r{{ row.rating }}">
+                    <span class="icon icon-16" aria-hidden="true">{{ ratingIcons[row.rating] }}</span>
+                    {{ row.rating }} • {{ ratingLabel(row.rating) }}
+                  </span>
+                </td>
+                <td>
+                  @if (row.topics.length > 0) {
+                    <span class="table-inline-list">
+                      @for (topic of row.topics; track topic.id) {
+                        <span class="pill-tag">{{ topic.label }}</span>
+                      }
+                    </span>
+                  } @else {
+                    <span class="t-caption text-muted">Nenhum tópico</span>
+                  }
+                </td>
+                <td>
+                  <button class="table-link" type="button" (click)="openDetail(row)">
+                    Ver detalhes
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="table-empty">
+                  Nenhuma avaliação corresponde aos filtros selecionados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pager">
+        <span class="t-caption text-muted">
+          Exibindo {{ rangeStart() }}–{{ rangeEnd() }} de {{ filtered().length }}
+        </span>
+        <div class="pager-actions">
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() <= 1"
+            (click)="goToPage(page() - 1)"
+          >
+            Anterior
+          </button>
+          <span class="t-caption text-muted">Página {{ page() }} de {{ totalPages() }}</span>
+          <button
+            class="btn btn--tonal btn--compact"
+            type="button"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Próxima
+          </button>
+        </div>
+      </footer>
+    </section>
+  }
+}
+
+<app-modal
+  [open]="selected() !== null"
+  dialogLabel="Detalhes da avaliação anônima"
+  (closed)="closeDetail()"
+>
+  @if (selected(); as evaluation) {
+    <div class="detail-stack">
+      <div>
+        <p class="t-caption overline-gold">Avaliação anônima</p>
+        <h2 class="t-headline-sm">{{ evaluation.protocol ?? 'Sem protocolo' }}</h2>
+        <p class="t-caption text-muted">
+          Registrada em {{ formatDateTime(evaluation.createdAt) }} no totem de saída.
+        </p>
+      </div>
+
+      <div class="detail-grid">
+        <div>
+          <p class="detail-label">Nota atribuída</p>
+          <p class="detail-value">
+            {{ evaluation.rating }} / 5 — {{ ratingLabel(evaluation.rating) }}
+          </p>
+        </div>
+        <div>
+          <p class="detail-label">Tópicos selecionados</p>
+          <p class="detail-value">
+            {{ evaluation.topics.length > 0 ? evaluation.topics.length : 'Nenhum' }}
+          </p>
+        </div>
+      </div>
+
+      @if (evaluation.topics.length > 0) {
+        <div class="table-inline-list">
+          @for (topic of evaluation.topics; track topic.id) {
+            <span class="pill-tag pill-tag--gold">
+              <span class="icon icon-16" aria-hidden="true">{{ topic.icon }}</span>
+              {{ topic.label }}
+            </span>
+          }
+        </div>
+      }
+
+      <p class="feedback feedback--info">
+        <span class="icon icon-18" aria-hidden="true">shield</span>
+        Esta avaliação é anônima por definição. O formulário não coleta nome,
+        contato ou comentário, portanto nenhuma informação pessoal é exibida.
+      </p>
+
+      <div class="detail-modal-actions">
+        <button class="btn btn--tonal btn--compact" type="button" (click)="closeDetail()">
+          Fechar
+        </button>
+      </div>
+    </div>
+  }
+</app-modal>
